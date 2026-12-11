@@ -21,6 +21,7 @@ DEFAULT_PROMPT_TOKENS = 512
 DEFAULT_OUTPUT_TOKENS = 128
 DEFAULT_PORT = 30000
 DEFAULT_SWEEP_BUDGET_S = 600  # 10 minutes; --thorough lifts it
+_LOG_HINT = ".pagedbench-run/"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -105,7 +106,66 @@ def _add_workload_flags(p: argparse.ArgumentParser) -> None:
 
 
 def _cmd_sweep(args: argparse.Namespace) -> int:
-    return _not_wired("sweep", "https://github.com/vivedly-labs/moefit/issues")
+    from . import gpuinfo
+    from . import results as results_mod
+    from . import sweep as sweep_mod
+    from .load import WorkloadSpec
+
+    spec = _workload(args)
+    try:
+        k_list = sweep_mod.parse_k_list(args.k_list)
+    except ValueError as exc:
+        print(f"pagedbench sweep: {exc}", file=sys.stderr)
+        return 2
+
+    budget = None if args.thorough else float(args.budget_seconds)
+    try:
+        doc, path = sweep_mod.run(
+            model=args.model,
+            spec=spec,
+            k_list=k_list if args.k_list else None,
+            out_path=args.out,
+            device=args.device,
+            port=args.port,
+            iterations=args.iterations,
+            extra_args=args.sglang_arg,
+            budget_seconds=budget,
+            resume=args.resume,
+        )
+    except gpuinfo.GpuDetectionError as exc:
+        print(f"pagedbench sweep: {exc}", file=sys.stderr)
+        return 2
+    except KeyboardInterrupt:
+        print("\npagedbench sweep: interrupted. Points measured so far are saved; "
+              "re-run with --resume to finish.", file=sys.stderr)
+        return 130
+
+    measured = [p for p in doc["points"] if p["status"] == results_mod.OK]
+    if not measured:
+        print(
+            f"pagedbench sweep: no K produced a usable measurement. See {path} and the "
+            f"server logs in {_LOG_HINT}.",
+            file=sys.stderr,
+        )
+        return 5
+
+    print("")
+    print(f"pagedbench: {len(measured)} of {len(doc['points'])} points usable. Next:")
+    print(f"  pagedbench advise --model {args.model} --results {path} --concurrency {spec.concurrency}")
+    return 0
+
+
+def _workload(args: argparse.Namespace):
+    """Request and warmup counts are derived from concurrency, not asked for."""
+    from .load import WorkloadSpec
+
+    return WorkloadSpec(
+        prompt_tokens=args.prompt_tokens,
+        output_tokens=args.output_tokens,
+        concurrency=args.concurrency,
+        requests=max(32, args.concurrency * 4),
+        warmup_requests=max(8, args.concurrency),
+    )
 
 
 def _cmd_advise(args: argparse.Namespace) -> int:
