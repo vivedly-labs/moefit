@@ -2,6 +2,20 @@
 
 The order matters more than the date.
 
+## The name
+
+The tool, the import path, the console script, the repo and the PyPI
+distribution are all `moefit`. They were not always: the package was built as
+`pagedbench` and renamed before v0.1.0, because the repo URL people would
+share said `moefit` and two names for one tool is a tax paid forever.
+
+Two consequences for the release:
+
+- `moefit` on PyPI is unclaimed as of this writing and must be registered
+  before the tag goes out, or step 3 below publishes nothing.
+- The rename was free precisely because nothing had shipped. After v0.1.0 the
+  never-break-a-flag rule applies to the command name too, so this is settled.
+
 ## Acceptance criteria
 
 v0.1.0 ships when all of these are true. Not before, not after.
