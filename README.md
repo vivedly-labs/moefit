@@ -102,6 +102,17 @@ will be. Requests for the rest become `v2` issues.
 | `check` | 0 / 1 / 6 / 7 | within tolerance / regression / environment mismatch / could not measure |
 | any | 2 | bad arguments or no GPU detected |
 
+## Project state
+
+v1 code is complete: `sweep`, `advise` and `check` all work, with 72 tests
+running in CI without a GPU. What is **not** done is the part that matters most
+for a measurement tool: no profile in `results/` has been produced on real
+hardware yet, so nothing here has measured anything.
+
+- [RELEASING.md](RELEASING.md) — the v0.1.0 acceptance criteria, what is met, and the three things still blocking the tag
+- [SCOREBOARD.md](SCOREBOARD.md) — the five metrics this project judges itself on, weekly
+- [CONTRIBUTING.md](CONTRIBUTING.md) — the standing rules, and what a hardware-profile PR needs
+
 ## Development
 
 ```
