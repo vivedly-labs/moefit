@@ -1,15 +1,15 @@
 # METHODOLOGY
 
-How every number pagedbench prints is produced. If you cannot follow a number
+How every number moefit prints is produced. If you cannot follow a number
 back to the code that made it, do not trust it — and tell us, because that is
 a bug in this document.
 
-Read `pagedbench/load.py` for the definitions and `pagedbench/measure.py` for
+Read `moefit/load.py` for the definitions and `moefit/measure.py` for
 the loop. Both are short on purpose.
 
 ---
 
-## What pagedbench is measuring
+## What moefit is measuring
 
 One question: for SGLang's Paged Experts, what value of
 `--paged-experts-num-resident` (**K**) should you run, on *your* card, for
@@ -18,7 +18,7 @@ One question: for SGLang's Paged Experts, what value of
 K is the number of expert slots kept resident in VRAM. Too low and the server
 copies experts across PCIe on every decode step. Too high and the residency has
 eaten the VRAM you needed for KV cache, so concurrency collapses. The answer is
-hardware-specific, which is why pagedbench measures rather than models it.
+hardware-specific, which is why moefit measures rather than models it.
 
 ---
 
@@ -68,11 +68,11 @@ hardware-specific, which is why pagedbench measures rather than models it.
 
 - **Closed-loop** means `concurrency` clients each send a request, wait for it
   to finish, and send the next. That is what a server behind a queue sees. It is
-  *not* an open-loop Poisson arrival process; pagedbench does not model one in
+  *not* an open-loop Poisson arrival process; moefit does not model one in
   v1.
 - Output length is forced with `max_tokens` + `min_tokens` + `ignore_eos`, so
   every request does the same amount of decode work at every K.
-- **Prompt length is approximate.** pagedbench does not load the model's
+- **Prompt length is approximate.** moefit does not load the model's
   tokenizer; it builds a fixed prompt from common single-token English words, so
   "512 tokens" means "512 such words". The *same* prompt is used for every K, so
   comparisons between K values are unaffected. Absolute prompt length may be off
@@ -98,7 +98,7 @@ K is coupled to batch size: decode CUDA graphs are captured only up to a
 bounded concurrency, so a K that is wrong for your batch size shows up as
 requests that cannot run concurrently rather than as slow requests.
 
-pagedbench records that ceiling as `max_graph_concurrency`, and says where it
+moefit records that ceiling as `max_graph_concurrency`, and says where it
 came from, in the point's `notes`:
 
 1. **`server:<field>`** — read from the server's own `/get_server_info`
@@ -115,7 +115,7 @@ refused or dropped, not requests it merely queued.
 ## The rejection reasons
 
 `advise` prints one line per K. The reasons are derived from measured fields
-only — the rules are in `pagedbench/advise.py:classify`:
+only — the rules are in `moefit/advise.py:classify`:
 
 | Reason | Rule |
 |---|---|
@@ -158,8 +158,8 @@ and the server log path is printed next to it.
 
 ## Regression checking
 
-`pagedbench check` measures the locked K once (1 iteration) and compares against
-`pagedbench.lock`. p50/p95 moving up, or throughput/achieved concurrency moving
+`moefit check` measures the locked K once (1 iteration) and compares against
+`moefit.lock`. p50/p95 moving up, or throughput/achieved concurrency moving
 down, by more than `--tolerance` (default 10%) is a regression. A changed model,
 GPU, VRAM size or workload shape is reported as an **environment mismatch** with
 its own exit code rather than being scored — and `--tolerance` cannot override
@@ -168,12 +168,12 @@ thing that moved.
 
 ---
 
-## What pagedbench does NOT measure
+## What moefit does NOT measure
 
 Say this part out loud, because it is where tools like this mislead people:
 
 - **Output quality.** Nothing here checks that a K produces the same tokens as
-  another K. If paged experts change outputs, pagedbench will not notice.
+  another K. If paged experts change outputs, moefit will not notice.
 - **Multi-GPU.** Single device only. No tensor, pipeline or expert parallelism.
 - **The SSD / expert-pack path.** Not exercised at all.
 - **Backends other than SGLang.** No vLLM, no TensorRT-LLM.
@@ -193,7 +193,7 @@ Every file in `results/` carries `synthetic: true` or `false`.
   exists to lock the output format and to test `advise` without a GPU. The
   report prints `SYNTHETIC DATA` and a warning line for these files. Do not cite
   them, in either direction, as evidence about paged experts.
-- `synthetic: false` means it came out of `pagedbench sweep` on real hardware,
+- `synthetic: false` means it came out of `moefit sweep` on real hardware,
   with the environment above recorded in the file.
 
 **As of this commit, every committed results file is synthetic.** Real hardware

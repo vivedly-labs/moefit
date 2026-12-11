@@ -1,5 +1,5 @@
 name: Bug
-description: pagedbench did the wrong thing, or printed a number you cannot reproduce
+description: moefit did the wrong thing, or printed a number you cannot reproduce
 labels: ["bug"]
 body:
   - type: markdown
@@ -7,7 +7,7 @@ body:
       value: |
         If the question is "is this number right?", skim
         [METHODOLOGY.md](https://github.com/vivedly-labs/moefit/blob/main/METHODOLOGY.md)
-        first — it may already say what pagedbench measured and what it did not.
+        first — it may already say what moefit measured and what it did not.
   - type: textarea
     id: what-happened
     attributes:
@@ -17,15 +17,15 @@ body:
   - type: textarea
     id: command
     attributes:
-      label: The pagedbench command you ran, and its full output
+      label: The moefit command you ran, and its full output
       render: shell
     validations:
       required: true
   - type: textarea
     id: launch-line
     attributes:
-      label: The server command line pagedbench printed
-      description: pagedbench prints it in full at every launch, starting `pagedbench: $ CUDA_VISIBLE_DEVICES=...`
+      label: The server command line moefit printed
+      description: moefit prints it in full at every launch, starting `moefit: $ CUDA_VISIBLE_DEVICES=...`
       render: shell
   - type: input
     id: gpu

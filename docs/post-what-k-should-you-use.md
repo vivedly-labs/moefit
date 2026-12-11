@@ -2,7 +2,7 @@
 
 > **Status: unpublished draft.** Every `[[MEASURED: ...]]` marker below is a
 > placeholder for a number that does not exist yet. They must be filled from a
-> real `pagedbench sweep` on real hardware before this is posted anywhere. Do
+> real `moefit sweep` on real hardware before this is posted anywhere. Do
 > not invent them, do not estimate them, and do not publish this with them in
 > place. See [RELEASING.md](../RELEASING.md).
 
@@ -61,9 +61,9 @@ worked, and what it was bounded by on each side.]]
 If you want to run this on your own card, the sweep above is one command:
 
 ```
-pip install pagedbench
-pagedbench sweep --model Qwen/Qwen3-30B-A3B
-pagedbench advise --model Qwen/Qwen3-30B-A3B --sla p95=200ms --concurrency 32
+pip install moefit
+moefit sweep --model Qwen/Qwen3-30B-A3B
+moefit advise --model Qwen/Qwen3-30B-A3B --sla p95=200ms --concurrency 32
 ```
 
 It prints the recommended K and the launch command, and a reason next to every K
