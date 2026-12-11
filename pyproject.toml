@@ -7,7 +7,7 @@ name = "pagedbench"
 version = "0.1.0.dev0"
 description = "Tells you the cheapest GPU you can serve your MoE model on, and the exact flags to do it."
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 license = { text = "Apache-2.0" }
 authors = [{ name = "Vivedly Labs" }]
 keywords = ["sglang", "moe", "paged-experts", "benchmark", "gpu", "inference"]
