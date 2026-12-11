@@ -1,0 +1,133 @@
+"""pagedbench command line: three subcommands, argparse only.
+
+Nothing but argument parsing and dispatch lives here. Every flag except
+--model has a working default, because a tool that needs a config file to
+answer one question has not answered it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from typing import List, Optional
+
+from . import NORTH_STAR, __version__
+
+DEFAULT_MODEL = "Qwen/Qwen3-30B-A3B"
+DEFAULT_CONCURRENCY = 32
+DEFAULT_SLA = "p95=200ms"
+DEFAULT_PROMPT_TOKENS = 512
+DEFAULT_OUTPUT_TOKENS = 128
+DEFAULT_PORT = 30000
+DEFAULT_SWEEP_BUDGET_S = 600  # 10 minutes; --thorough lifts it
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="pagedbench",
+        description=NORTH_STAR,
+        epilog=(
+            NORTH_STAR
+            + "\n\nMechanically: it picks --paged-experts-num-resident (K) for "
+            "SGLang Paged Experts by measuring your model on your hardware, then "
+            "prints a launch command you can paste.\n"
+            "How the numbers are produced: METHODOLOGY.md"
+        ),
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+    )
+    parser.add_argument("--version", action="version", version=f"pagedbench {__version__}")
+    sub = parser.add_subparsers(dest="command", metavar="{sweep,advise,check}")
+
+    sweep = sub.add_parser(
+        "sweep",
+        help="measure a few values of K on this machine and write a results file",
+        description="Measure a few values of K on this machine and write a results file.",
+    )
+    _add_model_flags(sweep)
+    _add_workload_flags(sweep)
+    sweep.add_argument(
+        "--k",
+        dest="k_list",
+        default=None,
+        help="comma-separated K values to measure (default: a coarse sweep sized to your VRAM)",
+    )
+    sweep.add_argument("--out", default=None, help="results JSON path (default: results/<model>_<gpu>.json)")
+    sweep.add_argument("--iterations", type=int, default=3, help="measured repeats per K (default: 3)")
+    sweep.add_argument(
+        "--budget-seconds",
+        type=int,
+        default=DEFAULT_SWEEP_BUDGET_S,
+        help=f"stop starting new points after this long (default: {DEFAULT_SWEEP_BUDGET_S})",
+    )
+    sweep.add_argument("--thorough", action="store_true", help="no time budget; measure every requested K")
+    sweep.add_argument("--resume", action="store_true", help="keep points already in --out and measure only what is missing")
+    sweep.set_defaults(func=_cmd_sweep)
+
+    advise = sub.add_parser(
+        "advise",
+        help="read a results file and print the recommended K plus a launch command",
+        description="Read a results file and print the recommended K plus a launch command.",
+    )
+    _add_model_flags(advise)
+    advise.add_argument("--results", default=None, help="results JSON to read (default: the newest file in results/ for this model and GPU)")
+    advise.add_argument("--sla", default=DEFAULT_SLA, help=f"latency target, e.g. p95=200ms (default: {DEFAULT_SLA})")
+    advise.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY, help=f"concurrent requests you intend to serve (default: {DEFAULT_CONCURRENCY})")
+    advise.add_argument("--json", action="store_true", help="print the recommendation as JSON instead of a report")
+    advise.set_defaults(func=_cmd_advise)
+
+    check = sub.add_parser(
+        "check",
+        help="compare a fresh measurement against pagedbench.lock and fail on regression",
+        description="Compare a fresh measurement against pagedbench.lock and fail on regression.",
+    )
+    _add_model_flags(check)
+    _add_workload_flags(check)
+    check.add_argument("--lock", default="pagedbench.lock", help="lock file to compare against (default: pagedbench.lock)")
+    check.add_argument("--write-lock", action="store_true", help="write the lock file from this run instead of comparing")
+    check.add_argument("--tolerance", type=float, default=10.0, help="percent a metric may move before it is a regression (default: 10)")
+    check.set_defaults(func=_cmd_check)
+
+    return parser
+
+
+def _add_model_flags(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--model", default=DEFAULT_MODEL, help=f"model path or HF id (default: {DEFAULT_MODEL})")
+    p.add_argument("--device", type=int, default=0, help="CUDA device index to measure on (default: 0)")
+
+
+def _add_workload_flags(p: argparse.ArgumentParser) -> None:
+    p.add_argument("--concurrency", type=int, default=DEFAULT_CONCURRENCY, help=f"concurrent clients in the load (default: {DEFAULT_CONCURRENCY})")
+    p.add_argument("--prompt-tokens", type=int, default=DEFAULT_PROMPT_TOKENS, help=f"prompt length in tokens (default: {DEFAULT_PROMPT_TOKENS})")
+    p.add_argument("--output-tokens", type=int, default=DEFAULT_OUTPUT_TOKENS, help=f"tokens generated per request (default: {DEFAULT_OUTPUT_TOKENS})")
+    p.add_argument("--port", type=int, default=DEFAULT_PORT, help=f"port to run the SGLang server on (default: {DEFAULT_PORT})")
+    p.add_argument("--sglang-arg", action="append", default=[], metavar="ARG", help="extra argument passed through to sglang.launch_server (repeatable)")
+
+
+def _cmd_sweep(args: argparse.Namespace) -> int:
+    return _not_wired("sweep", "https://github.com/vivedly-labs/moefit/issues")
+
+
+def _cmd_advise(args: argparse.Namespace) -> int:
+    return _not_wired("advise", "https://github.com/vivedly-labs/moefit/issues")
+
+
+def _cmd_check(args: argparse.Namespace) -> int:
+    return _not_wired("check", "https://github.com/vivedly-labs/moefit/issues")
+
+
+def _not_wired(name: str, url: str) -> int:
+    print(f"pagedbench {name}: not wired up in this build yet. Tracking: {url}", file=sys.stderr)
+    return 70
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    parser = build_parser()
+    args = parser.parse_args(argv)
+    if not getattr(args, "command", None):
+        parser.print_help()
+        return 2
+    return int(args.func(args) or 0)
+
+
+if __name__ == "__main__":  # pragma: no cover
+    raise SystemExit(main())
