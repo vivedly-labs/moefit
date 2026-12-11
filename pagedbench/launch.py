@@ -65,6 +65,8 @@ class ServerConfig:
     device: int = 0
     extra_args: List[str] = field(default_factory=list)
     python: str = field(default_factory=lambda: sys.executable)
+    # How long a server gets to exit politely before it is killed outright.
+    terminate_grace_s: float = TERMINATE_GRACE_S
 
     @property
     def base_url(self) -> str:
@@ -117,8 +119,10 @@ class ServerHandle:
         except OSError:
             return ""
 
-    def stop(self, grace_s: float = TERMINATE_GRACE_S) -> None:
+    def stop(self, grace_s: Optional[float] = None) -> None:
         """Idempotent: terminate the whole process tree, then make sure."""
+        if grace_s is None:
+            grace_s = self.cfg.terminate_grace_s
         if self._stopped:
             return
         self._stopped = True
