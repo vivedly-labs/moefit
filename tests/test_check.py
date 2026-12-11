@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from pagedbench import check, results
+from moefit import check, results
 
 
 def doc(gpu="Stub GPU 16GB", vram=16303, sglang="0.1.0", model="stub/model", concurrency=32):
@@ -55,7 +55,7 @@ def test_lock_is_small_readable_and_versioned():
         "throughput_tok_s": 1800.0,
         "achieved_concurrency": 32,
     }
-    assert lock["written_by"].startswith("pagedbench ")
+    assert lock["written_by"].startswith("moefit ")
 
 
 def test_unknown_lock_schema_is_refused():

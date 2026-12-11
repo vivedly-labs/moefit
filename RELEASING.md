@@ -2,6 +2,20 @@
 
 The order matters more than the date.
 
+## The name
+
+The tool, the import path, the console script, the repo and the PyPI
+distribution are all `moefit`. They were not always: the package was built as
+`pagedbench` and renamed before v0.1.0, because the repo URL people would
+share said `moefit` and two names for one tool is a tax paid forever.
+
+Two consequences for the release:
+
+- `moefit` on PyPI is unclaimed as of this writing and must be registered
+  before the tag goes out, or step 3 below publishes nothing.
+- The rename was free precisely because nothing had shipped. After v0.1.0 the
+  never-break-a-flag rule applies to the command name too, so this is settled.
+
 ## Acceptance criteria
 
 v0.1.0 ships when all of these are true. Not before, not after.
@@ -17,7 +31,7 @@ v0.1.0 ships when all of these are true. Not before, not after.
 - [x] `tests/test_advise.py` runs in CI without a GPU
 - [ ] **Two hardware profiles committed in `results/`, with `synthetic: false`**
 - [ ] **At least one published result that is unflattering to paged experts**
-- [ ] **`pagedbench advise --model Qwen/Qwen3-30B-A3B` answers from committed data on a supported card**
+- [ ] **`moefit advise --model Qwen/Qwen3-30B-A3B` answers from committed data on a supported card**
 
 The three unchecked items need a real Linux GPU box; they are tracked as
 `blocked-on-hardware` issues in the
@@ -30,17 +44,17 @@ from.
 ## Release steps, in order
 
 1. **Fill the results table.** Run the sweep on the two target cards. Commit the
-   results files exactly as `pagedbench sweep` wrote them. Update the README
+   results files exactly as `moefit sweep` wrote them. Update the README
    table and `SCOREBOARD.md`.
 2. **Publish the unflattering result.** A configuration where paged experts are
    the wrong choice, with numbers and the environment recorded. This single act
    buys more credibility than everything else in the repo.
 3. **Tag and publish.** `git tag v0.1.0`, push the tag, build, upload to PyPI,
-   then change the README install line to `pip install pagedbench`.
+   then change the README install line to `pip install moefit`.
 4. **Write-up, not an announcement.** Publish
    [docs/post-what-k-should-you-use.md](docs/post-what-k-should-you-use.md):
-   problem first, numbers in the body, pagedbench named in the last fifth. Never
-   "Introducing pagedbench".
+   problem first, numbers in the body, moefit named in the last fifth. Never
+   "Introducing moefit".
 5. **Open an upstream issue on the SGLang repo** offering the measured K data
    for a "Choosing K" docs section. Lead with the data, not the tool. An
    upstream docs link is worth more than every other distribution channel

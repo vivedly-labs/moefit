@@ -24,7 +24,7 @@ from typing import Iterator, List, Optional
 DEFAULT_STARTUP_TIMEOUT_S = 900  # cold model loads are slow; fail loudly, not early
 TERMINATE_GRACE_S = 20
 PORT_FREE_TIMEOUT_S = 60
-LOG_DIR = ".pagedbench-run"
+LOG_DIR = ".moefit-run"
 
 OOM_MARKERS = (
     "torch.OutOfMemoryError",
@@ -138,7 +138,7 @@ class ServerHandle:
                     proc.wait(timeout=grace_s)
                 except subprocess.TimeoutExpired:  # pragma: no cover - unkillable
                     print(
-                        f"pagedbench: WARNING server pid {proc.pid} would not die; "
+                        f"moefit: WARNING server pid {proc.pid} would not die; "
                         f"check nvidia-smi before the next run",
                         file=sys.stderr,
                     )
@@ -166,7 +166,7 @@ def _unregister(handle: ServerHandle) -> None:
 @atexit.register
 def _kill_leftovers() -> None:  # pragma: no cover - interpreter shutdown
     for handle in list(_LIVE):
-        print(f"pagedbench: cleaning up server pid {handle.process.pid}", file=sys.stderr)
+        print(f"moefit: cleaning up server pid {handle.process.pid}", file=sys.stderr)
         handle.stop(grace_s=5)
 
 
@@ -261,7 +261,7 @@ def wait_ready(handle: ServerHandle, timeout_s: float = DEFAULT_STARTUP_TIMEOUT_
             handle.startup_seconds = round(time.time() - started, 1)
             handle.model_info = info or None
             print(
-                f"pagedbench: server ready at {base} after {handle.startup_seconds}s "
+                f"moefit: server ready at {base} after {handle.startup_seconds}s "
                 f"(K={handle.cfg.k})"
             )
             return handle
@@ -295,9 +295,9 @@ def start(cfg: ServerConfig, log_dir: str = LOG_DIR) -> ServerHandle:
     env["CUDA_VISIBLE_DEVICES"] = str(cfg.device)
 
     # Print it in full, every time. Reproducing a number starts here.
-    print(f"pagedbench: launching K={cfg.k}")
-    print(f"pagedbench: $ CUDA_VISIBLE_DEVICES={cfg.device} {quote_argv(argv)}")
-    print(f"pagedbench: server log -> {log_path}")
+    print(f"moefit: launching K={cfg.k}")
+    print(f"moefit: $ CUDA_VISIBLE_DEVICES={cfg.device} {quote_argv(argv)}")
+    print(f"moefit: server log -> {log_path}")
 
     log_file = open(log_path, "w", encoding="utf-8", errors="replace")
     try:

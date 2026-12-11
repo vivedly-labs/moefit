@@ -24,14 +24,14 @@ body:
   - type: textarea
     id: sweep-output
     attributes:
-      label: Full output of `pagedbench sweep` and `pagedbench advise`
+      label: Full output of `moefit sweep` and `moefit advise`
       render: shell
     validations:
       required: true
   - type: textarea
     id: results-file
     attributes:
-      label: The results file, exactly as pagedbench wrote it
+      label: The results file, exactly as moefit wrote it
       description: Not hand-edited. `synthetic` must be `false`.
       render: json
     validations:

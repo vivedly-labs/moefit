@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "tool": { "name": "pagedbench", "version": "0.1.0.dev0" },
+  "tool": { "name": "moefit", "version": "0.1.0.dev0" },
   "generated_at": "2026-12-11T00:00:00Z",
   "synthetic": true,
   "description": "HAND-WRITTEN, NOT MEASURED. Illustrative numbers used to lock the output format and to test advise without a GPU. Never cite these as evidence about paged experts.",

@@ -1,7 +1,7 @@
 """Turn a results file into one recommendation and one launch command.
 
 Pure functions only: no subprocesses, no GPU, no network. That is what makes
-the recommendation testable, and it is the part of pagedbench a stranger has
+the recommendation testable, and it is the part of moefit a stranger has
 to be able to audit in ten minutes.
 
 Selection rule, in order:
@@ -229,7 +229,7 @@ def classify(point: Dict[str, Any], sla: Sla, concurrency: int) -> Candidate:
 def recommend(doc: Dict[str, Any], sla: Sla, concurrency: int) -> Recommendation:
     points = list(doc.get("points") or [])
     if not points:
-        raise AdviseError("results file has no measured points; run `pagedbench sweep` first")
+        raise AdviseError("results file has no measured points; run `moefit sweep` first")
 
     candidates = [classify(p, sla, concurrency) for p in points]
     passing = [c for c in candidates if c.ok]

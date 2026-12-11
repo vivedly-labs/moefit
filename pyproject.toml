@@ -3,7 +3,7 @@ requires = ["setuptools>=68"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "pagedbench"
+name = "moefit"
 version = "0.1.0.dev0"
 description = "Tells you the cheapest GPU you can serve your MoE model on, and the exact flags to do it."
 readme = "README.md"
@@ -23,14 +23,14 @@ dependencies = []
 dev = ["pytest>=7"]
 
 [project.scripts]
-pagedbench = "pagedbench.cli:main"
+moefit = "moefit.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/vivedly-labs/moefit"
 Methodology = "https://github.com/vivedly-labs/moefit/blob/main/METHODOLOGY.md"
 
 [tool.setuptools]
-packages = ["pagedbench"]
+packages = ["moefit"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

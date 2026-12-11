@@ -2,7 +2,7 @@
 
 ## The one problem
 
-pagedbench picks `--paged-experts-num-resident` (K) for SGLang Paged Experts, on
+moefit picks `--paged-experts-num-resident` (K) for SGLang Paged Experts, on
 one GPU, and prints the launch command. That is the whole product. A change that
 makes that answer faster, more accurate or more trustworthy is welcome. A change
 that adds a second problem usually is not.
@@ -19,7 +19,7 @@ that adds a second problem usually is not.
    shipped keeps working, or it keeps working with a deprecation warning for a
    full minor cycle.
 4. **No telemetry, accounts or cloud component. Ever.** People self-host
-   precisely to avoid those. Nothing in pagedbench may make a network call other
+   precisely to avoid those. Nothing in moefit may make a network call other
    than to the server it launched on localhost.
 5. **Readability of `measure.py` is a feature, not a nicety.** If a contributor
    cannot understand how a number was produced in ten minutes, the number will
@@ -51,10 +51,10 @@ yet. Breadth of trustworthy data is the whole point.
 
 A hardware-profile pull request should include:
 
-- `results/<model>_<gpu>.json`, produced by `pagedbench sweep` (never
+- `results/<model>_<gpu>.json`, produced by `moefit sweep` (never
   hand-edited), with `synthetic: false`
-- the full terminal output of the sweep and of `pagedbench advise`, pasted in the
-  description, including the launch command lines pagedbench printed
+- the full terminal output of the sweep and of `moefit advise`, pasted in the
+  description, including the launch command lines moefit printed
 - what else was running on the card (ideally: nothing)
 - any `--sglang-arg` you passed, and why
 - a row added to the results table in the README

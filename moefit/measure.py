@@ -1,6 +1,6 @@
 """The measurement loop: one K, start to finish.
 
-Read this file top to bottom and you know exactly how every number pagedbench
+Read this file top to bottom and you know exactly how every number moefit
 prints was produced. That is the point; it is kept short on purpose.
 
     launch -> warm (discarded) -> load x iterations -> record -> tear down
@@ -121,13 +121,13 @@ def measure_k(
             info = server_info(handle.base_url)
             ceiling, ceiling_source = concurrency_ceiling(info, k, top_k)
 
-            print(f"pagedbench: warming up K={k} ({spec.warmup_requests} requests, discarded)")
+            print(f"moefit: warming up K={k} ({spec.warmup_requests} requests, discarded)")
             load.warmup(handle.base_url, model, spec)
 
             runs: List[LoadResult] = []
             with gpuinfo.VramSampler(device) as sampler:
                 for iteration in range(1, max(1, iterations) + 1):
-                    print(f"pagedbench: measuring K={k}, iteration {iteration}/{iterations}")
+                    print(f"moefit: measuring K={k}, iteration {iteration}/{iterations}")
                     runs.append(load.run_phase(handle.base_url, model, spec, spec.requests))
 
             if handle.process.poll() is not None:
@@ -166,8 +166,8 @@ def measure_k(
                 notes=notes,
             )
     except launch.ServerOom as exc:
-        print(f"pagedbench: K={k} does not fit on this card (OOM)")
+        print(f"moefit: K={k} does not fit on this card (OOM)")
         return point(status=results.OOM, error=str(exc))
     except launch.ServerError as exc:
-        print(f"pagedbench: K={k} could not be measured: {exc}")
+        print(f"moefit: K={k} could not be measured: {exc}")
         return point(status=results.SERVER_FAILED, error=str(exc))

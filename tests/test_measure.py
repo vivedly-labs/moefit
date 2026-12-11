@@ -1,7 +1,7 @@
 """Measurement-loop tests against a stub server. No GPU, no SGLang.
 
 The stub streams a fixed number of tokens with a known per-token delay, so
-the assertions below are about pagedbench's arithmetic and bookkeeping, not
+the assertions below are about moefit's arithmetic and bookkeeping, not
 about any model's speed.
 """
 
@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from pagedbench import gpuinfo, launch, load, measure, results
+from moefit import gpuinfo, launch, load, measure, results
 
 STUB_SERVER = '''
 import json, sys, time

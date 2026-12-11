@@ -12,7 +12,7 @@ import sys
 
 import pytest
 
-from pagedbench import launch
+from moefit import launch
 
 FAKE_SERVER = """
 import json, sys, time
