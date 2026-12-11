@@ -8,6 +8,7 @@ answer one question has not answered it.
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from typing import List, Optional
 
@@ -108,7 +109,49 @@ def _cmd_sweep(args: argparse.Namespace) -> int:
 
 
 def _cmd_advise(args: argparse.Namespace) -> int:
-    return _not_wired("advise", "https://github.com/vivedly-labs/moefit/issues")
+    from . import advise as advise_mod
+    from . import report as report_mod
+    from . import results as results_mod
+
+    try:
+        sla = advise_mod.parse_sla(args.sla)
+    except advise_mod.AdviseError as exc:
+        print(f"pagedbench advise: {exc}", file=sys.stderr)
+        return 2
+
+    path = args.results or _default_results_path(args)
+    if path is None:
+        print(
+            "pagedbench advise: no results file found for this model and GPU. "
+            "Run `pagedbench sweep` first, or pass --results.",
+            file=sys.stderr,
+        )
+        return 2
+
+    try:
+        doc = results_mod.load(path)
+        recommendation = advise_mod.recommend(doc, sla, args.concurrency)
+    except (results_mod.ResultsError, advise_mod.AdviseError) as exc:
+        print(f"pagedbench advise: {exc}", file=sys.stderr)
+        return 2
+
+    if args.json:
+        print(json.dumps(recommendation.as_dict(), indent=2))
+    else:
+        print(report_mod.render(recommendation))
+    return recommendation.exit_code
+
+
+def _default_results_path(args: argparse.Namespace) -> Optional[str]:
+    """The committed results file for this model and GPU, if there is one."""
+    from . import gpuinfo
+    from . import results as results_mod
+
+    try:
+        slug = gpuinfo.primary(args.device).slug
+    except gpuinfo.GpuDetectionError:
+        return None
+    return results_mod.find_existing(args.model, slug)
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
