@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "pagedbench"
+version = "0.1.0.dev0"
+description = "Tells you the cheapest GPU you can serve your MoE model on, and the exact flags to do it."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "Apache-2.0" }
+authors = [{ name = "Vivedly Labs" }]
+keywords = ["sglang", "moe", "paged-experts", "benchmark", "gpu", "inference"]
+classifiers = [
+  "License :: OSI Approved :: Apache Software License",
+  "Programming Language :: Python :: 3",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+# Zero required runtime dependencies: stdlib only. Install must stay boring.
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+pagedbench = "pagedbench.cli:main"
+
+[project.urls]
+Homepage = "https://github.com/vivedly-labs/moefit"
+Methodology = "https://github.com/vivedly-labs/moefit/blob/main/METHODOLOGY.md"
+
+[tool.setuptools]
+packages = ["pagedbench"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
