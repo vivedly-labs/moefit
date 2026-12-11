@@ -1,6 +1,6 @@
 """The recommendation, on fixture data. No GPU, no network, no subprocess.
 
-This is the file a stranger should read to decide whether pagedbench's advice
+This is the file a stranger should read to decide whether moefit's advice
 is defensible, so every rule in advise.py gets a test that states it.
 """
 
@@ -11,7 +11,7 @@ import os
 
 import pytest
 
-from pagedbench import advise, report, results
+from moefit import advise, report, results
 
 FIXTURE = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "results", "fixture.json")
 

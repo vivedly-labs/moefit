@@ -22,7 +22,7 @@ STATUSES = (OK, OOM, SERVER_FAILED, SKIPPED)
 
 
 class ResultsError(ValueError):
-    """The results file is not something pagedbench can read."""
+    """The results file is not something moefit can read."""
 
 
 def new_results(
@@ -40,7 +40,7 @@ def new_results(
 
     return {
         "schema_version": SCHEMA_VERSION,
-        "tool": {"name": "pagedbench", "version": tool_version or __version__},
+        "tool": {"name": "moefit", "version": tool_version or __version__},
         "generated_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "synthetic": synthetic,
         "description": description,
@@ -94,8 +94,8 @@ def validate(doc: Any) -> Dict[str, Any]:
     version = doc.get("schema_version")
     if version != SCHEMA_VERSION:
         raise ResultsError(
-            f"results file has schema_version {version!r}, this pagedbench reads "
-            f"{SCHEMA_VERSION}. Re-run `pagedbench sweep` to regenerate it."
+            f"results file has schema_version {version!r}, this moefit reads "
+            f"{SCHEMA_VERSION}. Re-run `moefit sweep` to regenerate it."
         )
     for key in ("model", "hardware", "stack", "workload", "points"):
         if key not in doc:
@@ -117,7 +117,7 @@ def load(path: str) -> Dict[str, Any]:
             doc = json.load(handle)
     except FileNotFoundError:
         raise ResultsError(
-            f"no results file at {path}. Run `pagedbench sweep` first, or pass "
+            f"no results file at {path}. Run `moefit sweep` first, or pass "
             f"--results with a path that exists."
         ) from None
     except json.JSONDecodeError as exc:

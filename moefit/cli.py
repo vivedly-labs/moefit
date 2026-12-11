@@ -1,4 +1,4 @@
-"""pagedbench command line: three subcommands, argparse only.
+"""moefit command line: three subcommands, argparse only.
 
 Nothing but argument parsing and dispatch lives here. Every flag except
 --model has a working default, because a tool that needs a config file to
@@ -22,12 +22,12 @@ DEFAULT_PROMPT_TOKENS = 512
 DEFAULT_OUTPUT_TOKENS = 128
 DEFAULT_PORT = 30000
 DEFAULT_SWEEP_BUDGET_S = 600  # 10 minutes; --thorough lifts it
-_LOG_HINT = ".pagedbench-run/"
+_LOG_HINT = ".moefit-run/"
 
 
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
-        prog="pagedbench",
+        prog="moefit",
         description=NORTH_STAR,
         epilog=(
             NORTH_STAR
@@ -38,7 +38,7 @@ def build_parser() -> argparse.ArgumentParser:
         ),
         formatter_class=argparse.RawDescriptionHelpFormatter,
     )
-    parser.add_argument("--version", action="version", version=f"pagedbench {__version__}")
+    parser.add_argument("--version", action="version", version=f"moefit {__version__}")
     sub = parser.add_subparsers(dest="command", metavar="{sweep,advise,check}")
 
     sweep = sub.add_parser(
@@ -80,14 +80,14 @@ def build_parser() -> argparse.ArgumentParser:
 
     check = sub.add_parser(
         "check",
-        help="compare a fresh measurement against pagedbench.lock and fail on regression",
-        description="Compare a fresh measurement against pagedbench.lock and fail on regression.",
+        help="compare a fresh measurement against moefit.lock and fail on regression",
+        description="Compare a fresh measurement against moefit.lock and fail on regression.",
     )
     _add_model_flags(check)
     _add_workload_flags(check)
     check.add_argument("--k", type=int, default=None, help="K to measure (default: the K in the lock file)")
     check.add_argument("--sla", default=DEFAULT_SLA, help=f"recorded in the lock for context (default: {DEFAULT_SLA})")
-    check.add_argument("--lock", default="pagedbench.lock", help="lock file to compare against (default: pagedbench.lock)")
+    check.add_argument("--lock", default="moefit.lock", help="lock file to compare against (default: moefit.lock)")
     check.add_argument("--write-lock", action="store_true", help="write the lock file from this run instead of comparing")
     check.add_argument("--tolerance", type=float, default=10.0, help="percent a metric may move before it is a regression (default: 10)")
     check.set_defaults(func=_cmd_check)
@@ -118,7 +118,7 @@ def _cmd_sweep(args: argparse.Namespace) -> int:
     try:
         k_list = sweep_mod.parse_k_list(args.k_list)
     except ValueError as exc:
-        print(f"pagedbench sweep: {exc}", file=sys.stderr)
+        print(f"moefit sweep: {exc}", file=sys.stderr)
         return 2
 
     budget = None if args.thorough else float(args.budget_seconds)
@@ -136,25 +136,25 @@ def _cmd_sweep(args: argparse.Namespace) -> int:
             resume=args.resume,
         )
     except gpuinfo.GpuDetectionError as exc:
-        print(f"pagedbench sweep: {exc}", file=sys.stderr)
+        print(f"moefit sweep: {exc}", file=sys.stderr)
         return 2
     except KeyboardInterrupt:
-        print("\npagedbench sweep: interrupted. Points measured so far are saved; "
+        print("\nmoefit sweep: interrupted. Points measured so far are saved; "
               "re-run with --resume to finish.", file=sys.stderr)
         return 130
 
     measured = [p for p in doc["points"] if p["status"] == results_mod.OK]
     if not measured:
         print(
-            f"pagedbench sweep: no K produced a usable measurement. See {path} and the "
+            f"moefit sweep: no K produced a usable measurement. See {path} and the "
             f"server logs in {_LOG_HINT}.",
             file=sys.stderr,
         )
         return 5
 
     print("")
-    print(f"pagedbench: {len(measured)} of {len(doc['points'])} points usable. Next:")
-    print(f"  pagedbench advise --model {args.model} --results {path} --concurrency {spec.concurrency}")
+    print(f"moefit: {len(measured)} of {len(doc['points'])} points usable. Next:")
+    print(f"  moefit advise --model {args.model} --results {path} --concurrency {spec.concurrency}")
     return 0
 
 
@@ -179,14 +179,14 @@ def _cmd_advise(args: argparse.Namespace) -> int:
     try:
         sla = advise_mod.parse_sla(args.sla)
     except advise_mod.AdviseError as exc:
-        print(f"pagedbench advise: {exc}", file=sys.stderr)
+        print(f"moefit advise: {exc}", file=sys.stderr)
         return 2
 
     path = args.results or _default_results_path(args)
     if path is None:
         print(
-            "pagedbench advise: no results file found for this model and GPU. "
-            "Run `pagedbench sweep` first, or pass --results.",
+            "moefit advise: no results file found for this model and GPU. "
+            "Run `moefit sweep` first, or pass --results.",
             file=sys.stderr,
         )
         return 2
@@ -195,7 +195,7 @@ def _cmd_advise(args: argparse.Namespace) -> int:
         doc = results_mod.load(path)
         recommendation = advise_mod.recommend(doc, sla, args.concurrency)
     except (results_mod.ResultsError, advise_mod.AdviseError) as exc:
-        print(f"pagedbench advise: {exc}", file=sys.stderr)
+        print(f"moefit advise: {exc}", file=sys.stderr)
         return 2
 
     if args.json:
@@ -231,19 +231,19 @@ def _cmd_check(args: argparse.Namespace) -> int:
                 lock = check_mod.validate_lock(json.load(handle))
         except FileNotFoundError:
             print(
-                f"pagedbench check: no lock file at {args.lock}. Write one first:\n"
-                f"  pagedbench check --model {args.model} --k <K> --write-lock",
+                f"moefit check: no lock file at {args.lock}. Write one first:\n"
+                f"  moefit check --model {args.model} --k <K> --write-lock",
                 file=sys.stderr,
             )
             return 2
         except (ValueError, check_mod.LockError) as exc:
-            print(f"pagedbench check: {exc}", file=sys.stderr)
+            print(f"moefit check: {exc}", file=sys.stderr)
             return 2
 
     k = args.k or (lock or {}).get("k")
     if not k:
         print(
-            "pagedbench check: no K to measure. Pass --k, or run `pagedbench advise` "
+            "moefit check: no K to measure. Pass --k, or run `moefit advise` "
             "to find one first.",
             file=sys.stderr,
         )
@@ -253,7 +253,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
     try:
         gpu = gpuinfo.primary(args.device)
     except gpuinfo.GpuDetectionError as exc:
-        print(f"pagedbench check: {exc}", file=sys.stderr)
+        print(f"moefit check: {exc}", file=sys.stderr)
         return 2
 
     top_k, _ = measure_mod.detect_top_k(args.model)
@@ -267,7 +267,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
         workload=workload,
     )
 
-    print(f"pagedbench check: measuring K={k} on {gpu.name}")
+    print(f"moefit check: measuring K={k} on {gpu.name}")
     try:
         point = measure_mod.measure_k(
             model=args.model,
@@ -281,14 +281,14 @@ def _cmd_check(args: argparse.Namespace) -> int:
             vram_total_mib=gpu.vram_mib,
         )
     except KeyboardInterrupt:
-        print("\npagedbench check: interrupted.", file=sys.stderr)
+        print("\nmoefit check: interrupted.", file=sys.stderr)
         return 130
     results_mod.upsert_point(doc, point)
 
     if args.write_lock:
         if point["status"] != results_mod.OK:
             print(
-                f"pagedbench check: refusing to write a lock from an unusable measurement "
+                f"moefit check: refusing to write a lock from an unusable measurement "
                 f"(status {point['status']}: {point.get('error')})",
                 file=sys.stderr,
             )
@@ -298,7 +298,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
         with open(args.lock, "w", encoding="utf-8") as handle:
             json.dump(new_lock, handle, indent=2)
             handle.write("\n")
-        print(f"pagedbench check: {'replaced' if existed else 'wrote'} {args.lock} at K={k}")
+        print(f"moefit check: {'replaced' if existed else 'wrote'} {args.lock} at K={k}")
         print(json.dumps(new_lock["metrics"], indent=2))
         return 0
 
@@ -308,7 +308,7 @@ def _cmd_check(args: argparse.Namespace) -> int:
 
 
 def _not_wired(name: str, url: str) -> int:
-    print(f"pagedbench {name}: not wired up in this build yet. Tracking: {url}", file=sys.stderr)
+    print(f"moefit {name}: not wired up in this build yet. Tracking: {url}", file=sys.stderr)
     return 70
 
 

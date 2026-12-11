@@ -11,8 +11,8 @@ import json
 
 import pytest
 
-from pagedbench import gpuinfo, measure, results, sweep
-from pagedbench.load import WorkloadSpec
+from moefit import gpuinfo, measure, results, sweep
+from moefit.load import WorkloadSpec
 
 SPEC = WorkloadSpec(prompt_tokens=16, output_tokens=8, concurrency=4, requests=8, warmup_requests=4)
 

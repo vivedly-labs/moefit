@@ -113,10 +113,10 @@ def run(
     )
 
     todo = missing_k(planned, doc) if resume else planned
-    print(f"pagedbench: sweeping K = {', '.join(str(k) for k in todo) or '(nothing to do)'}")
-    print(f"pagedbench: results -> {path}")
+    print(f"moefit: sweeping K = {', '.join(str(k) for k in todo) or '(nothing to do)'}")
+    print(f"moefit: results -> {path}")
     if len(todo) < len(planned):
-        print(f"pagedbench: resuming; {len(planned) - len(todo)} point(s) already measured")
+        print(f"moefit: resuming; {len(planned) - len(todo)} point(s) already measured")
 
     started = time.time()
     oom_floor: Optional[int] = None
@@ -130,7 +130,7 @@ def run(
                 requested_concurrency=spec.concurrency,
                 error=f"skipped: K={oom_floor} already ran out of VRAM, so K={k} cannot fit",
             )
-            print(f"pagedbench: skipping K={k} (K={oom_floor} already OOMed)")
+            print(f"moefit: skipping K={k} (K={oom_floor} already OOMed)")
         elif remaining is not None and remaining <= 0:
             point = results.new_point(
                 k=k,
@@ -141,10 +141,10 @@ def run(
                     f"Re-run with --thorough or --k {k} to measure it."
                 ),
             )
-            print(f"pagedbench: budget spent; skipping K={k} (and {len(todo) - index - 1} more)")
+            print(f"moefit: budget spent; skipping K={k} (and {len(todo) - index - 1} more)")
         else:
             if remaining is not None:
-                print(f"pagedbench: {remaining:.0f}s of budget left")
+                print(f"moefit: {remaining:.0f}s of budget left")
             point = measure.measure_k(
                 model=model,
                 k=k,
@@ -166,7 +166,7 @@ def run(
     doc["completed_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
     doc["sweep_seconds"] = round(time.time() - started, 1)
     results.save(doc, path)
-    print(f"pagedbench: sweep finished in {doc['sweep_seconds']:.0f}s -> {path}")
+    print(f"moefit: sweep finished in {doc['sweep_seconds']:.0f}s -> {path}")
     return doc, path
 
 
@@ -202,14 +202,14 @@ def _prepare_doc(
     try:
         existing = results.load(path)
     except results.ResultsError as exc:
-        print(f"pagedbench: ignoring unusable results file at {path} ({exc})")
+        print(f"moefit: ignoring unusable results file at {path} ({exc})")
         return fresh
 
     old_env = (existing.get("hardware") or {}).get("name"), (existing.get("stack") or {}).get("sglang")
     new_env = gpu.name, fresh["stack"].get("sglang")
     if old_env != new_env:
         print(
-            "pagedbench: the existing results file was produced on a different "
+            "moefit: the existing results file was produced on a different "
             f"environment ({old_env} vs {new_env}); starting a fresh file"
         )
         return fresh

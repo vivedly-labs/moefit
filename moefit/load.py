@@ -123,7 +123,7 @@ def median(samples: List[float]) -> Optional[float]:
 def build_prompt(prompt_tokens: int) -> str:
     """A fixed, deterministic prompt of roughly prompt_tokens tokens.
 
-    'Roughly' is the honest word: pagedbench does not load the model's
+    'Roughly' is the honest word: moefit does not load the model's
     tokenizer, so length is approximated with common single-token words. The
     same prompt is used for every K, so comparisons between K are unaffected.
     """

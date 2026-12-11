@@ -9,4 +9,4 @@ venv/
 .ruff_cache/
 *.log
 logs/
-.pagedbench-run/
+.moefit-run/

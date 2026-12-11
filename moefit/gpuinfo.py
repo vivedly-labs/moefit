@@ -59,7 +59,7 @@ def slugify(name: str) -> str:
 def _smi(*args: str) -> str:
     if shutil.which("nvidia-smi") is None:
         raise GpuDetectionError(
-            "nvidia-smi was not found on PATH. pagedbench needs it to read GPU "
+            "nvidia-smi was not found on PATH. moefit needs it to read GPU "
             "name and VRAM. Install the NVIDIA driver, or pass --gpu-name/--vram-mib "
             "to record the hardware by hand."
         )
@@ -107,7 +107,7 @@ def detect() -> List[Gpu]:
 
 
 def primary(device: int = 0) -> Gpu:
-    """The GPU pagedbench will measure on."""
+    """The GPU moefit will measure on."""
     for gpu in detect():
         if gpu.index == device:
             return gpu

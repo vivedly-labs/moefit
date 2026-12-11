@@ -1,4 +1,4 @@
-"""pagedbench.lock: guard a chosen K in CI.
+"""moefit.lock: guard a chosen K in CI.
 
 Answering "what K?" once is a blog post. Noticing six weeks later that an
 SGLang upgrade cost 18% of your throughput is why the tool stays installed.
@@ -26,7 +26,7 @@ HIGHER_IS_BETTER = ("throughput_tok_s", "achieved_concurrency")
 
 
 class LockError(ValueError):
-    """The lock file is not something this pagedbench can compare against."""
+    """The lock file is not something this moefit can compare against."""
 
 
 def build_lock(
@@ -45,7 +45,7 @@ def build_lock(
     latency = point.get("latency_ms") or {}
     return {
         "lock_schema_version": LOCK_SCHEMA_VERSION,
-        "written_by": f"pagedbench {tool_version or __version__}",
+        "written_by": f"moefit {tool_version or __version__}",
         "written_at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "model": (doc.get("model") or {}).get("path"),
         "k": point.get("k"),
@@ -77,8 +77,8 @@ def validate_lock(lock: Any) -> Dict[str, Any]:
     version = lock.get("lock_schema_version")
     if version != LOCK_SCHEMA_VERSION:
         raise LockError(
-            f"lock file has lock_schema_version {version!r}, this pagedbench reads "
-            f"{LOCK_SCHEMA_VERSION}. Re-write it with `pagedbench check --write-lock`."
+            f"lock file has lock_schema_version {version!r}, this moefit reads "
+            f"{LOCK_SCHEMA_VERSION}. Re-write it with `moefit check --write-lock`."
         )
     for key in ("model", "k", "metrics", "environment", "workload"):
         if key not in lock:
@@ -156,7 +156,7 @@ class CheckReport:
     def render(self) -> str:
         lines = [
             "",
-            f"pagedbench check: {self.lock.get('model')} at K={self.lock.get('k')} "
+            f"moefit check: {self.lock.get('model')} at K={self.lock.get('k')} "
             f"(tolerance {self.tolerance_pct:.0f}%)",
             "",
         ]
@@ -177,7 +177,7 @@ class CheckReport:
         elif self.environment_problems:
             lines.append(
                 "  Refusing to call this a pass or a failure: the lock was written somewhere else. "
-                "Re-write it here with `pagedbench check --write-lock`."
+                "Re-write it here with `moefit check --write-lock`."
             )
         elif self.regressions:
             moved = ", ".join(m.metric for m in self.regressions)
