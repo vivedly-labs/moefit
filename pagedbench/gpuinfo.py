@@ -9,10 +9,14 @@ from __future__ import annotations
 
 import re
 import shutil
+import threading
 import subprocess
 import sys
 from dataclasses import dataclass, field
 from typing import List, Optional
+
+
+VRAM_SAMPLE_INTERVAL_S = 0.5  # documented in METHODOLOGY.md
 
 
 class GpuDetectionError(RuntimeError):
@@ -134,6 +138,34 @@ def cuda_version() -> Optional[str]:
         return None
     match = re.search(r"CUDA Version:\s*([0-9.]+)", raw)
     return match.group(1) if match else None
+
+
+class VramSampler:
+    """Samples VRAM use during the measured load, not after it."""
+
+    def __init__(self, device: int, interval_s: float = VRAM_SAMPLE_INTERVAL_S):
+        self.device = device
+        self.interval_s = interval_s
+        self.peak: Optional[int] = None
+        self._stop = threading.Event()
+        self._thread: Optional[threading.Thread] = None
+
+    def _run(self) -> None:
+        while not self._stop.is_set():
+            used = used_mib(self.device)
+            if used is not None:
+                self.peak = used if self.peak is None else max(self.peak, used)
+            self._stop.wait(self.interval_s)
+
+    def __enter__(self) -> "VramSampler":
+        self._thread = threading.Thread(target=self._run, daemon=True)
+        self._thread.start()
+        return self
+
+    def __exit__(self, *exc) -> None:
+        self._stop.set()
+        if self._thread is not None:
+            self._thread.join(timeout=5)
 
 
 def stack_versions() -> dict:
