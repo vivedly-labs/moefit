@@ -1,0 +1,34 @@
+name: v2 capability request
+description: Something pagedbench deliberately does not do yet
+title: "[v2] "
+labels: ["v2"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        v1 scope is closed and intentionally small: pick K for SGLang Paged
+        Experts, on one GPU, and print the launch command. Other backends,
+        multi-GPU, the SSD / expert-pack path, config files, a web UI, a
+        database or daemon, and quality evaluation are all out of v1 by
+        decision, not oversight — see
+        [CONTRIBUTING.md](https://github.com/vivedly-labs/moefit/blob/main/CONTRIBUTING.md).
+
+        Filing it here is the right thing to do. It becomes a `v2` issue, not a
+        branch, and it stays open where it can be argued about.
+  - type: textarea
+    id: capability
+    attributes:
+      label: What you want pagedbench to be able to do
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: The decision it would let you make
+      description: What would you do differently with the answer? This is what decides priority.
+    validations:
+      required: true
+  - type: textarea
+    id: workaround
+    attributes:
+      label: What you are doing instead today

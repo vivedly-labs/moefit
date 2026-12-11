@@ -1,0 +1,5 @@
+blank_issues_enabled: true
+contact_links:
+  - name: How a number is produced
+    url: https://github.com/vivedly-labs/moefit/blob/main/METHODOLOGY.md
+    about: Latency definitions, warmup policy, VRAM sampling, and what pagedbench does not measure. Read this before filing "this number looks wrong".
