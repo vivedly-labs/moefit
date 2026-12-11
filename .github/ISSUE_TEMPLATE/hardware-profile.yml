@@ -1,0 +1,49 @@
+name: Hardware profile
+description: You measured a card nobody has measured yet
+labels: ["measurement"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Breadth of trustworthy data is the point of this project, and
+        **unflattering results are especially welcome** — a configuration where
+        paged experts are the wrong choice, with numbers, is worth more than
+        another one where they look good.
+  - type: input
+    id: hardware
+    attributes:
+      label: GPU and VRAM
+    validations:
+      required: true
+  - type: input
+    id: model
+    attributes:
+      label: Model
+    validations:
+      required: true
+  - type: textarea
+    id: sweep-output
+    attributes:
+      label: Full output of `pagedbench sweep` and `pagedbench advise`
+      render: shell
+    validations:
+      required: true
+  - type: textarea
+    id: results-file
+    attributes:
+      label: The results file, exactly as pagedbench wrote it
+      description: Not hand-edited. `synthetic` must be `false`.
+      render: json
+    validations:
+      required: true
+  - type: input
+    id: contention
+    attributes:
+      label: What else was running on the card
+      placeholder: nothing / a desktop session / another model
+    validations:
+      required: true
+  - type: textarea
+    id: sglang-args
+    attributes:
+      label: Any --sglang-arg you passed, and why
