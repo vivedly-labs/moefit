@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "tool": { "name": "pagedbench", "version": "0.1.0.dev0" },
+  "generated_at": "2026-12-11T00:00:00Z",
+  "synthetic": true,
+  "description": "HAND-WRITTEN, NOT MEASURED. Illustrative numbers used to lock the output format and to test advise without a GPU. Never cite these as evidence about paged experts.",
+  "model": { "path": "Qwen/Qwen3-30B-A3B", "top_k": 8, "num_experts": 128 },
+  "hardware": {
+    "index": 0,
+    "name": "NVIDIA GeForce RTX 5070 Ti",
+    "vram_mib": 16303,
+    "driver_version": "000.00",
+    "cuda_version": "12.8",
+    "slug": "5070-ti"
+  },
+  "stack": { "python": "3.11.0", "sglang": "0.0.0-synthetic", "torch": "0.0.0-synthetic" },
+  "workload": {
+    "prompt_tokens": 512,
+    "output_tokens": 128,
+    "requested_concurrency": 32,
+    "requests": 128,
+    "warmup_requests": 16,
+    "arrival": "closed-loop",
+    "sglang_args": []
+  },
+  "points": [
+    {
+      "k": 64,
+      "status": "ok",
+      "requested_concurrency": 32,
+      "achieved_concurrency": 32,
+      "max_graph_concurrency": 32,
+      "latency_ms": { "p50": 268, "p95": 310, "p99": 352 },
+      "p95_spread_ms": [301, 319],
+      "ttft_ms": { "p50": 91, "p95": 140 },
+      "throughput_tok_s": 1120.0,
+      "vram": { "peak_mib": 12400, "kv_cache_mib": 4100, "headroom_mib": 3400 },
+      "iterations": 3,
+      "error": null,
+      "notes": []
+    },
+    {
+      "k": 92,
+      "status": "ok",
+      "requested_concurrency": 32,
+      "achieved_concurrency": 32,
+      "max_graph_concurrency": 32,
+      "latency_ms": { "p50": 121, "p95": 148, "p99": 171 },
+      "p95_spread_ms": [142, 155],
+      "ttft_ms": { "p50": 64, "p95": 98 },
+      "throughput_tok_s": 1840.0,
+      "vram": { "peak_mib": 14900, "kv_cache_mib": 2600, "headroom_mib": 1100 },
+      "iterations": 3,
+      "error": null,
+      "notes": []
+    },
+    {
+      "k": 112,
+      "status": "ok",
+      "requested_concurrency": 32,
+      "achieved_concurrency": 20,
+      "max_graph_concurrency": 24,
+      "latency_ms": { "p50": 118, "p95": 144, "p99": 169 },
+      "p95_spread_ms": [139, 150],
+      "ttft_ms": { "p50": 61, "p95": 95 },
+      "throughput_tok_s": 1310.0,
+      "vram": { "peak_mib": 15600, "kv_cache_mib": 1400, "headroom_mib": 520 },
+      "iterations": 3,
+      "error": null,
+      "notes": []
+    },
+    {
+      "k": 128,
+      "status": "ok",
+      "requested_concurrency": 32,
+      "achieved_concurrency": 12,
+      "max_graph_concurrency": 16,
+      "latency_ms": { "p50": 115, "p95": 141, "p99": 164 },
+      "p95_spread_ms": [136, 147],
+      "ttft_ms": { "p50": 58, "p95": 92 },
+      "throughput_tok_s": 980.0,
+      "vram": { "peak_mib": 16010, "kv_cache_mib": 900, "headroom_mib": 240 },
+      "iterations": 3,
+      "error": null,
+      "notes": []
+    },
+    {
+      "k": 144,
+      "status": "oom",
+      "requested_concurrency": 32,
+      "achieved_concurrency": null,
+      "max_graph_concurrency": null,
+      "latency_ms": {},
+      "p95_spread_ms": null,
+      "ttft_ms": {},
+      "throughput_tok_s": null,
+      "vram": { "peak_mib": 16303, "kv_cache_mib": null, "headroom_mib": 0 },
+      "iterations": 0,
+      "error": "torch.OutOfMemoryError during KV cache allocation",
+      "notes": []
+    }
+  ]
+}
