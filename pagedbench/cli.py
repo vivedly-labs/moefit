@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from typing import List, Optional
 
@@ -84,6 +85,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     _add_model_flags(check)
     _add_workload_flags(check)
+    check.add_argument("--k", type=int, default=None, help="K to measure (default: the K in the lock file)")
+    check.add_argument("--sla", default=DEFAULT_SLA, help=f"recorded in the lock for context (default: {DEFAULT_SLA})")
     check.add_argument("--lock", default="pagedbench.lock", help="lock file to compare against (default: pagedbench.lock)")
     check.add_argument("--write-lock", action="store_true", help="write the lock file from this run instead of comparing")
     check.add_argument("--tolerance", type=float, default=10.0, help="percent a metric may move before it is a regression (default: 10)")
@@ -215,7 +218,93 @@ def _default_results_path(args: argparse.Namespace) -> Optional[str]:
 
 
 def _cmd_check(args: argparse.Namespace) -> int:
-    return _not_wired("check", "https://github.com/vivedly-labs/moefit/issues")
+    from . import check as check_mod
+    from . import gpuinfo
+    from . import measure as measure_mod
+    from . import results as results_mod
+    from . import sweep as sweep_mod
+
+    lock: Optional[dict] = None
+    if not args.write_lock:
+        try:
+            with open(args.lock, "r", encoding="utf-8") as handle:
+                lock = check_mod.validate_lock(json.load(handle))
+        except FileNotFoundError:
+            print(
+                f"pagedbench check: no lock file at {args.lock}. Write one first:\n"
+                f"  pagedbench check --model {args.model} --k <K> --write-lock",
+                file=sys.stderr,
+            )
+            return 2
+        except (ValueError, check_mod.LockError) as exc:
+            print(f"pagedbench check: {exc}", file=sys.stderr)
+            return 2
+
+    k = args.k or (lock or {}).get("k")
+    if not k:
+        print(
+            "pagedbench check: no K to measure. Pass --k, or run `pagedbench advise` "
+            "to find one first.",
+            file=sys.stderr,
+        )
+        return 2
+
+    spec = _workload(args)
+    try:
+        gpu = gpuinfo.primary(args.device)
+    except gpuinfo.GpuDetectionError as exc:
+        print(f"pagedbench check: {exc}", file=sys.stderr)
+        return 2
+
+    top_k, _ = measure_mod.detect_top_k(args.model)
+    workload = dict(spec.as_dict())
+    workload["sglang_args"] = list(args.sglang_arg)
+    doc = results_mod.new_results(
+        model=args.model,
+        top_k=top_k,
+        hardware=gpu.as_dict(),
+        stack=gpuinfo.stack_versions(),
+        workload=workload,
+    )
+
+    print(f"pagedbench check: measuring K={k} on {gpu.name}")
+    try:
+        point = measure_mod.measure_k(
+            model=args.model,
+            k=int(k),
+            spec=spec,
+            top_k=top_k,
+            device=args.device,
+            port=args.port,
+            iterations=1,
+            extra_args=args.sglang_arg,
+            vram_total_mib=gpu.vram_mib,
+        )
+    except KeyboardInterrupt:
+        print("\npagedbench check: interrupted.", file=sys.stderr)
+        return 130
+    results_mod.upsert_point(doc, point)
+
+    if args.write_lock:
+        if point["status"] != results_mod.OK:
+            print(
+                f"pagedbench check: refusing to write a lock from an unusable measurement "
+                f"(status {point['status']}: {point.get('error')})",
+                file=sys.stderr,
+            )
+            return check_mod.EXIT_NOT_MEASURED
+        new_lock = check_mod.build_lock(doc=doc, point=point, sla=args.sla, tolerance_pct=args.tolerance)
+        existed = os.path.exists(args.lock)
+        with open(args.lock, "w", encoding="utf-8") as handle:
+            json.dump(new_lock, handle, indent=2)
+            handle.write("\n")
+        print(f"pagedbench check: {'replaced' if existed else 'wrote'} {args.lock} at K={k}")
+        print(json.dumps(new_lock["metrics"], indent=2))
+        return 0
+
+    report = check_mod.compare(lock, doc, point, tolerance_pct=args.tolerance)
+    print(report.render())
+    return report.exit_code
 
 
 def _not_wired(name: str, url: str) -> int:
