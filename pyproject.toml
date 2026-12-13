@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,13 +8,32 @@ version = "0.1.0.dev0"
 description = "Tells you the cheapest GPU you can serve your MoE model on, and the exact flags to do it."
 readme = "README.md"
 requires-python = ">=3.10"
-license = { text = "Apache-2.0" }
+license = "Apache-2.0"
+license-files = ["LICENSE"]
 authors = [{ name = "Vivedly Labs" }]
-keywords = ["sglang", "moe", "paged-experts", "benchmark", "gpu", "inference"]
+keywords = [
+  "moe",
+  "sglang",
+  "paged-experts",
+  "llm-serving",
+  "llm-inference",
+  "inference",
+  "gpu",
+  "benchmark",
+]
 classifiers = [
-  "License :: OSI Approved :: Apache Software License",
+  "Development Status :: 3 - Alpha",
+  "Environment :: GPU :: NVIDIA CUDA",
+  "Intended Audience :: Developers",
+  "Intended Audience :: Science/Research",
+  "Operating System :: POSIX :: Linux",
   "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3.10",
+  "Programming Language :: Python :: 3.11",
+  "Programming Language :: Python :: 3.12",
+  "Programming Language :: Python :: 3.13",
   "Topic :: Scientific/Engineering :: Artificial Intelligence",
+  "Topic :: System :: Benchmark",
 ]
 # Zero required runtime dependencies: stdlib only. Install must stay boring.
 dependencies = []
@@ -27,7 +46,10 @@ moefit = "moefit.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/vivedly-labs/moefit"
+Documentation = "https://github.com/vivedly-labs/moefit#readme"
 Methodology = "https://github.com/vivedly-labs/moefit/blob/main/METHODOLOGY.md"
+Changelog = "https://github.com/vivedly-labs/moefit/blob/main/CHANGELOG.md"
+Issues = "https://github.com/vivedly-labs/moefit/issues"
 
 [tool.setuptools]
 packages = ["moefit"]

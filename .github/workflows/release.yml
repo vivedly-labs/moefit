@@ -1,0 +1,123 @@
+name: release
+
+# Tags are the only trigger. Nothing publishes from a branch push, so a
+# merge to main can never put a version on PyPI by accident.
+#
+# Trusted publishing (OIDC) is used instead of an API token: there is no
+# secret in this repo to leak or rotate. Configure the pending publisher at
+# https://pypi.org/manage/account/publishing/ with:
+#   project: moefit   owner: vivedly-labs   repo: moefit
+#   workflow: release.yml   environment: pypi
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build and check the artifacts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install the build tools
+        run: python -m pip install --upgrade build twine
+
+      # The tag is the source of truth. If it disagrees with the version in
+      # pyproject.toml the release stops here, before anything is uploaded:
+      # a mismatched version on PyPI cannot be replaced, only yanked.
+      - name: The tag must match the packaged version
+        run: |
+          tag="${GITHUB_REF_NAME#v}"
+          pkg="$(python -c 'import tomllib,pathlib;print(tomllib.loads(pathlib.Path("pyproject.toml").read_text())["project"]["version"])')"
+          echo "tag=$tag packaged=$pkg"
+          if [ "$tag" != "$pkg" ]; then
+            echo "::error::tag v$tag does not match pyproject version $pkg"
+            exit 1
+          fi
+
+      # RELEASE_NOTES.md ships as the draft release's body. A leftover
+      # <FILL> means the measured-hardware section was never filled in, which
+      # for a measurement tool is the one release that must not go out.
+      - name: The release notes must be filled in
+        run: |
+          if grep -q '<FILL' RELEASE_NOTES.md; then
+            echo "::error::RELEASE_NOTES.md still has <FILL> placeholders"
+            grep -n '<FILL' RELEASE_NOTES.md
+            exit 1
+          fi
+
+      - name: Build
+        run: python -m build
+
+      - name: Check
+        run: python -m twine check --strict dist/*
+
+      # The wheel has to produce a working command, not just import. This is
+      # the same check as the manual pre-flight, run on every release.
+      - name: The installed wheel must run
+        run: |
+          python -m venv /tmp/verify
+          /tmp/verify/bin/python -m pip install dist/*.whl
+          /tmp/verify/bin/moefit --version
+          /tmp/verify/bin/moefit --help
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  test:
+    name: the suite must pass on the tagged commit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install -e ".[dev]"
+      - run: python -m pytest -q
+
+  publish:
+    name: publish to PyPI
+    needs: [build, test]
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write # required for trusted publishing
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+
+  github-release:
+    name: create the GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      # Draft, not published: the notes are written by hand in
+      # RELEASE_NOTES.md and reviewed before anyone is told about the release.
+      - name: Draft the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" \
+            --draft \
+            --title "$GITHUB_REF_NAME" \
+            --notes-file RELEASE_NOTES.md \
+            dist/*

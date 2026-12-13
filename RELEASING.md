@@ -49,7 +49,7 @@ from.
 2. **Publish the unflattering result.** A configuration where paged experts are
    the wrong choice, with numbers and the environment recorded. This single act
    buys more credibility than everything else in the repo.
-3. **Tag and publish.** `git tag v0.1.0`, push the tag, build, upload to PyPI,
+3. **Tag and publish.** See [Mechanics of a tag](#mechanics-of-a-tag) below;
    then change the README install line to `pip install moefit`.
 4. **Write-up, not an announcement.** Publish
    [docs/post-what-k-should-you-use.md](docs/post-what-k-should-you-use.md):
@@ -70,3 +70,85 @@ from.
 - Semantic versioning from v0.1.0 onward. A flag that shipped keeps working.
 - New capability requests become `v2` issues, not branches.
 - Update `SCOREBOARD.md` weekly.
+
+## Mechanics of a tag
+
+Publishing is automated, so the only manual acts are filling the notes and
+pushing the tag. Everything else is a gate that can stop it.
+
+### Once, before the first release
+
+1. Register `moefit` on PyPI with 2FA enabled. The name must be claimed before
+   a tag goes out, or step 3 publishes nothing.
+2. Add a **pending publisher** at
+   <https://pypi.org/manage/account/publishing/>: project `moefit`, owner
+   `vivedly-labs`, repository `moefit`, workflow `release.yml`, environment
+   `pypi`. Trusted publishing means no API token lives in this repo.
+3. Create an environment named `pypi` under the repository's
+   Settings → Environments.
+
+### Dry run on TestPyPI
+
+Never let the first upload be the real one. A bad wheel on PyPI cannot be
+replaced — that version number is burned.
+
+```
+python -m build
+python -m twine check --strict dist/*
+python -m twine upload --repository testpypi dist/*
+
+python -m venv /tmp/moefit-rc && . /tmp/moefit-rc/bin/activate
+pip install -i https://test.pypi.org/simple/ \
+  --extra-index-url https://pypi.org/simple/ moefit
+moefit --help
+moefit advise --model Qwen/Qwen3-30B-A3B --results results/fixture.json
+deactivate
+```
+
+Wrong? Fix it and bump to `0.1.0rc2`. Release-candidate numbers are free; burn
+as many as it takes.
+
+### The tag itself
+
+```
+# 1. fill RELEASE_NOTES.md: no <FILL> may remain
+# 2. move CHANGELOG.md's [Unreleased] to [0.1.0] with today's date
+# 3. set version = "0.1.0" in pyproject.toml
+git commit -am "release: v0.1.0"
+git tag -a v0.1.0 -m "v0.1.0 - K selection for SGLang paged experts"
+git push origin main --tags
+```
+
+The tag push runs [`.github/workflows/release.yml`](.github/workflows/release.yml),
+which refuses to publish unless all of these hold:
+
+- the tag matches `version` in `pyproject.toml`
+- `RELEASE_NOTES.md` has no `<FILL>` placeholder left
+- `twine check --strict` passes on both artifacts
+- the built wheel installs into an empty venv and `moefit --help` runs
+- the full test suite passes on the tagged commit
+
+It then publishes to PyPI and opens a **draft** GitHub release with the
+artifacts attached. Read the draft, then publish it by hand.
+
+### Same day, after publishing
+
+```
+docker run --rm python:3.11-slim bash -c "pip install -q moefit && moefit --help"
+```
+
+- [ ] Repository description set to the pitch sentence
+- [ ] Topics: `moe`, `sglang`, `llm-inference`, `gpu`, `benchmark`, `llm-serving`
+- [ ] PyPI link in the About section; version badge in the README
+- [ ] Repository pinned on the maintainer's profile
+
+Then **post nothing**. Step 4 above — the write-up — is the announcement, and
+it comes after the compatibility table exists. Spend the rest of the day
+answering real "what K / will it fit" questions where they are already being
+asked.
+
+## The promises this release makes
+
+- [COMPATIBILITY.md](COMPATIBILITY.md) — flags never removed without a
+  deprecation release; results-file schema changes carry a migration.
+- [CHANGELOG.md](CHANGELOG.md) — a line per merged PR, written as it merges.
